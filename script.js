@@ -40,10 +40,10 @@ const S=[
 ['Fiestas patronales','Patron saint festivities','Misas, procesiones y verbena popular. El barrio entero sale a la calle.','Masses, processions and street parties. The whole neighborhood comes out.',8.9988,-73.9758,'IMG_PATRONALES'],
 ['Mercado y ferias locales','Local market and fairs','Frutas, pescado y artesanías directo de quien las produce. Llega temprano.','Fruit, fish and crafts straight from the people who make them. Arrive early.',8.9978,-73.9748,'IMG_MERCADO'],
 ['Navidad con música','Christmas with music','Las novenas se llenan de música, y "Navidad negra" de José Barros suena en todo el pueblo.','Novenas fill with music, and José Barros\'s "Navidad negra" plays all over town.',9.0006,-73.9738,'IMG_NAVIDAD']]}]}];
-Object.assign(T.es,{back:'Volver',go:'Explorar',pin:'Ver en el mapa'});
-Object.assign(T.en,{back:'Back',go:'Explore',pin:'Show on map'});
-Object.assign(T.es,{h:'Aquí el río se oye, se come y se baila.',p:'Cumbia, pescado fresco y atardeceres sobre el Magdalena. Esto es El Banco, contado por alguien que vive aquí.',k:'El Banco, Magdalena'});
-Object.assign(T.en,{h:'Here the river is heard, tasted and danced.',p:'Cumbia, fresh fish and sunsets over the Magdalena. This is El Banco, told by someone who lives here.',k:'El Banco, Magdalena'});
+Object.assign(T.es,{back:'Volver',go:'Explorar experiencias',plan:'Antes de ir',pin:'Ver ubicación aproximada'});
+Object.assign(T.en,{back:'Back',go:'Explore experiences',plan:'Plan your visit',pin:'Show approximate location'});
+Object.assign(T.es,{h:'Aquí el río se oye, se come y se baila.',p:'Elige qué hacer en El Banco: recorre el malecón, descubre la cumbia o prueba un plato del río. Consulta cada experiencia y ubícala en el mapa.',k:'El Banco, Magdalena'});
+Object.assign(T.en,{h:'Here the river is heard, tasted and danced.',p:'Choose what to do in El Banco: walk the riverfront, discover cumbia or try a local fish dish. Explore each experience and find it on the map.',k:'El Banco, Magdalena'});
 const COL={cultura:'#C2185B',naturaleza:'#1B7F4B',gastronomia:'#D9620F',eventos:'#1F5FBF'};
 const $=s=>document.querySelector(s),B=document.body.dataset;
 let lang=localStorage.getItem('lang')||'es',map;
@@ -59,7 +59,33 @@ L.polyline(pts,{color:g.c,weight:4,opacity:.85,dashArray:'8 8'}).addTo(map);
 g.x.forEach((e,n)=>map.mk.push(L.marker(pts[n],{icon:L.divIcon({className:'',html:`<div class="num" style="background:${g.c}">${n+1}</div>`,iconSize:[30,30],iconAnchor:[15,15]})}).addTo(map).bindPopup('<b>'+e[i()]+'</b>')))});
 map.fitBounds(all,{padding:[40,40],maxZoom:15});}
 const tile=(href,c,k,h,p)=>`<a class="tile" href="${href}" style="--c:${c};--im:url(img/${k}.jpg)"><h3>${h}</h3><p>${p}</p></a>`;
-const card=(e,n)=>`<article class="exp" data-n="${n}">${img(e[6],e[i()])}<span class="n">${n+1}</span><div class="t"><h3>${e[i()]}</h3><p>${e[i()+2]}</p><button class="pin">${t('pin')}</button></div></article>`;
+const visitNotes = {
+  IMG_FESTIVAL_CUMBIA: ["Consulta la programación de la edición que quieres visitar para elegir entre desfile, concurso o concierto.","Check the programme for the edition you plan to attend and choose a parade, competition or concert."],
+  IMG_JOSE_BARROS: ["Escucha La piragua antes del recorrido y pregunta por actividades dedicadas al compositor durante tu visita.","Listen to La piragua before your walk and ask about activities dedicated to the composer during your stay."],
+  IMG_NOCHE_TAMBOR: ["Pregunta a un grupo local qué ensayo está abierto al público y confirma el lugar antes de salir.","Ask a local group which rehearsal welcomes visitors and confirm the venue before setting out."],
+  IMG_PLAZA: ["Elige esta caminata si quieres recorrer el centro a pie. Acuerda un punto de encuentro en la plaza.","Choose this walk to explore the town centre on foot. Agree on a meeting point in the square."],
+  IMG_MALECON: ["Elige el malecón si prefieres contemplar el río desde tierra. Para ver el atardecer, llega con luz y ubica el acceso de regreso.","Choose the promenade to enjoy the river from shore. For sunset, arrive in daylight and locate your way back."],
+  IMG_CASA_CULTURA: ["Consulta la agenda antes de ir para elegir un taller o una presentación y confirmar el acceso de visitantes.","Check the schedule before going to choose a workshop or performance and confirm visitor admission."],
+  IMG_ATARDECER: ["Si buscas fotografiar el río desde la orilla, elige tu punto de vista antes de que baje el sol.","For river photographs from shore, choose your viewpoint before sunset."],
+  IMG_LANCHA: ["Antes de reservar, acuerda con el lanchero el embarcadero, el recorrido, el precio total y el horario de regreso.","Before booking, agree on the landing, route, total fare and return time with the boat operator."],
+  IMG_PESCA: ["Si quieres observar cómo se usa la atarraya, acuerda con un pescador el encuentro y pide permiso antes de fotografiar.","To watch a cast net in use, arrange a meeting with a fisher and ask before taking photographs."],
+  IMG_ZAPATOSA: ["Define con tu guía desde dónde se accede a la ciénaga y cuánto tiempo tendrás para el regreso.","Ask your guide which access point to use for the wetland and how long the return trip takes."],
+  IMG_AVES: ["Para observar aves, pregunta por un punto de observación accesible ese día y si necesitas llevar binoculares.","For birdwatching, ask which viewing spot is accessible that day and whether to bring binoculars."],
+  IMG_HUMEDALES: ["Pregunta qué tramo está transitable en la temporada de tu visita antes de elegir un recorrido.","Ask which stretches are accessible during your visit before choosing a route."],
+  IMG_PESCADO_FRITO: ["Al pedirlo, pregunta qué pescado se ofrece ese día, qué acompañamientos incluye y cuánto cuesta la porción.","When ordering, ask which fish is available, what sides are included and how much a portion costs."],
+  IMG_SANCOCHO: ["Pregunta si sirven sancocho el día de tu visita y a qué hora empieza el almuerzo.","Ask if fish sancocho is on the menu that day and when lunch service starts."],
+  IMG_BOCACHICO: ["Confirma si hay bocachico y compara las preparaciones disponibles antes de pedir.","Check whether bocachico is available and compare the preparations before ordering."],
+  IMG_BOLLO: ["Para probar este desayuno, pregunta si venden el bollo y el queso juntos o por separado.","To try this breakfast, ask whether the bollo and cheese are sold together or separately."],
+  IMG_COROZO: ["Si prefieres un sabor más ácido, pregunta si preparan el jugo al momento y si puedes elegir el dulzor.","If you prefer a tart drink, ask whether the juice is freshly mixed and whether you can choose the sweetness."],
+  IMG_DESAYUNO: ["Si vas por arepa de huevo, confirma que la ofrezcan esa mañana y pregunta qué incluye el desayuno.","If you are looking for egg arepa, check morning availability and ask what the breakfast includes."],
+  IMG_DESFILE: ["Consulta el recorrido y la hora de paso del desfile antes de elegir desde qué calle verlo.","Check the parade route and passing time before choosing a street to watch from."],
+  IMG_CONCURSO: ["Escoge la modalidad que te interese y confirma la tarima y el horario en la programación de esa edición.","Choose a competition category and check its stage and time in the programme for that edition."],
+  IMG_FAMTRIP: ["Pregunta al organizador si la visita admite público general o requiere invitación profesional.","Ask the organiser whether the visit is open to the public or requires a professional invitation."],
+  IMG_PATRONALES: ["Confirma el barrio, la fecha y el punto de salida si quieres acompañar la procesión.","Confirm the neighbourhood, date and starting point if you plan to join the procession."],
+  IMG_MERCADO: ["Para comprar artesanías o productos frescos, confirma dónde se instalará la feria el día que vayas.","To buy crafts or fresh produce, check where the fair will take place on the day of your visit."],
+  IMG_NAVIDAD: ["Si quieres asistir a una novena con música, pregunta cuál está abierta a visitantes y dónde se reúne.","To attend a novena with music, ask which gathering welcomes visitors and where it meets."]
+};
+const card=(e,n)=>`<article class="exp" data-n="${n}">${img(e[6],e[i()])}<span class="n">${n+1}</span><div class="t"><h3>${e[i()]}</h3><p>${e[i()+2]}</p><p class="visit-note"><strong>${t('plan')}</strong> ${visitNotes[e[6]][i()]}</p><button class="pin">${t('pin')}</button></div></article>`;
 Object.assign(T.es,{cri:'Todas las imágenes de este sitio fueron generadas con Gemini (Google) a partir de descripciones escritas por el autor. Son imágenes generadas por IA, no fotografías tomadas en el lugar.',crp:'Imágenes generadas por IA'});
 Object.assign(T.en,{cri:'All images on this site were generated with Gemini (Google) from descriptions written by the author. They are AI-generated images, not photographs taken on location.',crp:'AI-generated images'});
 const credits=()=>[['Atardecer sobre el río Magdalena (portada)','Sunset over the Magdalena River (cover)'],...S.flatMap(s=>s.subs.flatMap(u=>u.x))].map(e=>`<li>Google. (2026). <i>${e[i()]}</i> [${lang==='es'?'Imagen generada por IA':'AI-generated image'}]. Gemini. <a href="https://gemini.google.com">https://gemini.google.com</a></li>`).join('');
